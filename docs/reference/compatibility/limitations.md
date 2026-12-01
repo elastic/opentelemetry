@@ -75,7 +75,6 @@ Histograms with `delta` [temporality](https://opentelemetry.io/docs/specs/otel/m
 
 Regardless of the ingestion path, latency distributions based on histogram values have limited precision due to the fixed boundaries of explicit bucket histograms.
 
-% TODO(7963): The Managed OTLP Endpoint item is worded to hold whether or not the bulk path stores histogram temporality on 9.5.0-9.5.2. Tighten it once the open question in the docs-content#9604 review thread is answered.
 % TODO(7963): Remove the counter sentence from the exporter item once open-telemetry/opentelemetry-collector-contrib#52989 merges and ships in Elastic Agent.
 
 The ingestion path matters only in these cases:
