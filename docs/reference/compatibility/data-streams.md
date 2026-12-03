@@ -14,7 +14,7 @@ products:
 
 # OpenTelemetry data streams compared to classic {{product.apm}} and ECS-based integrations
 
-{{edot}} stores telemetry data using a storage model optimized for OpenTelemetry signals. When `mapping_mode: otel` is enabled on the {{es}} exporter (which is the default setting), {{edot}} writes logs, traces, and metrics to specialized data streams aligned with OpenTelemetry specifications.
+{{edot}} stores telemetry data using a storage model optimized for OpenTelemetry signals. When the {{es}} exporter uses the `otel` mapping mode, which is the default, {{edot}} writes logs, traces, and metrics to specialized data streams aligned with OpenTelemetry specifications.
 
 This architecture is designed for scalable observability workloads. It supports dynamic attributes, reduces mapping complexity, and avoids issues like mapping explosions or manual dimension setup.
 
@@ -44,10 +44,10 @@ flowchart LR
 | Ingest path | Stored format | Where the data lands |
 |---|---|---|
 | [{{motlp}}](docs-content://reference/managed-inputs/managed-otlp-endpoint.md) | OTel-native | `traces-generic.otel-default`, `metrics-generic.otel-default`, `logs-generic.otel-default` by default. Routing is configurable using `data_stream.dataset` and `data_stream.namespace` attributes. |
-| [{{agent}} configured as an OTel Collector (gateway)](elastic-agent://reference/edot-collector/modes.md) | OTel-native | Writes to `traces-*.otel-*`, `metrics-*.otel-*`, and `logs-*.otel-*`, through the `elasticsearch` exporter with `mapping_mode: otel` (the default), the OTLP/HTTP exporter to the {{es}} `/_otlp` endpoint, or both. |
+| [{{agent}} configured as an OTel Collector (gateway)](elastic-agent://reference/edot-collector/modes.md) | OTel-native | Writes to `traces-*.otel-*`, `metrics-*.otel-*`, and `logs-*.otel-*` using the `elasticsearch` exporter in `otel` mapping mode (the default), the OTLP/HTTP exporter to the {{es}} `/_otlp` endpoint, or both. |
 | {{product.apm-server}} or the managed intake service (`.apm` endpoint) | ECS | Legacy path that translates OTLP to ECS. Unmapped attributes land in `labels.*` with dots replaced by underscores. Not recommended for new users. {{edot}} SDKs are not supported with this path. |
 
-The [{{es}} OTLP/HTTP endpoint](docs-content://manage-data/ingest/otlp-endpoint.md) on the `/_otlp` path isn't another ingest path to choose from. It's a native {{es}} ingest API, like the bulk API, that a gateway writes to on self-managed, ECE, and ECK deployments. It stores records as it receives them, so traces that reach it without passing through the `elasticapm` processor and connector first are stored unenriched and produce no pre-aggregated {{product.apm}} metrics. On {{ech}} and {{serverless-full}}, send OTLP data to the {{motlp}}.
+The [{{es}} OTLP/HTTP endpoint](docs-content://manage-data/ingest/otlp-endpoint.md) on the `/_otlp` path isn't a separate ingest path. It's a native {{es}} ingest API, like the bulk API, that a gateway writes to on self-managed, {{product.cloud-enterprise}} (ECE), and {{product.cloud-kubernetes}} (ECK) deployments. The endpoint stores records as it receives them, so traces that reach it without passing through the `elasticapm` processor and connector first are stored unenriched and produce no pre-aggregated {{product.apm}} metrics. On {{ech}} and {{serverless-full}}, send OTLP data to the {{motlp}} instead.
 
 :::{note}
 {{agent}} can also write ECS-formatted data in two specific cases: when using the `elasticapmintake` receiver (intended for migrating classic {{product.apm}} agents) or when the `ecs` mapping mode is explicitly configured. Beat receivers and ECS-based integrations are outside the OTLP paths shown in this section and always produce ECS-formatted data.
@@ -80,9 +80,9 @@ Metric data is stored using {{es}}'s [TSDS](docs-content://manage-data/data-stor
 
 ## Comparison with classic {{product.apm}} data streams [comparison-with-classic-apm-data-streams]
 
-This table highlights key differences between classic {{product.apm}} data streams and {{edot}} with `mapping_mode: otel`:
+This table highlights key differences between classic {{product.apm}} data streams and {{edot}} in `otel` mapping mode:
 
-| Feature                   | Classic {{product.apm}} (ECS-based)                                                                                                          | {{edot}} (`mapping_mode: otel`)                                                                                                          |
+| Feature                   | Classic {{product.apm}} (ECS-based)                                                                                                          | {{edot}} (`otel` mapping mode)                                                                                                           |
 |---|---|---|
 | Index mode | General-purpose data streams (logs, traces, metrics) <br><br> TSDS is not supported for classic {{product.apm}}. | LogsDB (logs/traces), TSDS (metrics) |
 | Mapping style | Nested objects are mapped as structured fields. Some exceptions exist, such as `labels.*` and `numeric_labels.*`, where dots in field names are replaced with underscores. <br><br> ECS supports multiple field types (keyword, long, double, date, boolean, and so on) as defined in the schema. | Native OpenTelemetry fields with `passthrough`, preserving types and structure. |
@@ -190,7 +190,7 @@ user:
 
 ## Summary of all data stream types
 
-| Feature | Classic {{product.apm}} (ECS-based) | Integration ECS-based streams | {{edot}} (`mapping_mode: otel`) |
+| Feature | Classic {{product.apm}} (ECS-based) | Integration ECS-based streams | {{edot}} (`otel` mapping mode) |
 |----------|-------------------------|-------------------------------|-----------------------------|
 | **Index mode** | General-purpose data streams (logs, traces, metrics); TSDS not supported | ECS-style data streams (logs, metrics, events) using integrations | LogsDB for logs/traces, TSDS for metrics |
 | **Mapping style** | ECS object mappings; nested fields preserved. `labels.*` / `numeric_labels.*` flatten dots. | ECS mappings or integration-altered schemas (flattening, renaming). | OTel-native nested layout with `passthrough`, preserving types and structure. |
