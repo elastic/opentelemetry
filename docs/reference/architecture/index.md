@@ -58,7 +58,7 @@ When a Collector is deployed as a gateway, it is considered part of the {{produc
 
 ### When a gateway is required [when-gateway-mode-is-required]
 
-The need for an {{agent}} deployed as a gateway as part of your Elastic backend depends on your deployment type:
+Whether you need an {{agent}} deployed as a gateway in your Elastic backend depends on your deployment type:
 
 **{{serverless-full}} and {{ech}}**: Edge collectors can send OTLP data directly to the [Managed OTLP Endpoint](docs-content://reference/managed-inputs/managed-otlp-endpoint.md) without requiring a self-managed Gateway Collector. The Managed OTLP Endpoint provides a fully managed ingestion layer as part of the Elastic backend. You can optionally deploy an {{agent}} as a gateway in your edge environment if you need additional processing before data reaches the Managed OTLP Endpoint.
 
