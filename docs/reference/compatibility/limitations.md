@@ -65,36 +65,56 @@ When collecting host metrics through a distribution of the OTel Collector other 
 
 ### Histogram and counter temporality
 
-Temporality support for histogram and counter metrics depends on the ingestion path.
+Histograms with `delta` [temporality](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#temporality) and counters with `cumulative` temporality are supported in all versions. Support for the following features depends on the deployment type and the {{stack}} version:
 
-#### Managed OTLP endpoint
+| Feature | When not supported |
+| --- | --- |
+| Histograms stored as [exponential histograms](elasticsearch://reference/elasticsearch/mapping-reference/exponential-histogram.md) | Histograms are stored as T-Digests. |
+| Histograms and exponential histograms with `cumulative` temporality | The data points are dropped. Export them with `delta` temporality or convert them with the [`cumulativetodelta` processor](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor). |
+| Counters with `delta` temporality | Sums with `delta` temporality are stored as gauges. |
+
+Regardless of the deployment type, latency distributions based on histogram values have limited precision due to the fixed boundaries of explicit bucket histograms.
+
+#### {{ecloud}} [temporality-elastic-cloud]
 
 ```{applies_to}
-stack: ga 9.5+
 serverless: ga
 deployment:
   ech: ga
 ```
 
-Support for [`delta` and `cumulative` temporality](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#temporality) for [`Histogram`](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#histogram) and counter metrics depends on the deployment:
+$$$managed-otlp-endpoint$$$ On {{ecloud}}, send metrics to the [{{motlp}}](docs-content://reference/managed-inputs/managed-otlp-endpoint.md):
 
-* **{{stack}}:** The native {{es}} OTLP endpoint supports both `delta` and `cumulative` temporality starting in version 9.5.
-* **{{serverless-full}}:** The [{{motlp}}](docs-content://reference/managed-inputs/managed-otlp-endpoint.md) supports both `delta` and `cumulative` temporality.
-* **{{ech}}:** The {{motlp}} supports both `delta` and `cumulative` temporality for deployments running Elastic Stack 9.5.3 and later, where metrics use the native {{es}} OTLP endpoint. Deployments running Elastic Stack 9.0 through 9.5.2 use the {{es}} bulk API compatibility path, which supports only `delta` temporality.
+* **{{serverless-full}}:** All three features are supported.
+* **{{ech}}:** All three features are supported for deployments running {{stack}} 9.5.3 or later. Deployments running {{stack}} 9.0 through 9.5.2 support none of them. For how the endpoint handles metrics in each version, refer to [Metrics ingestion on {{ech}}](docs-content://reference/managed-inputs/managed-otlp-endpoint.md#metrics-ingestion-on-elastic-cloud-hosted).
 
-Cumulative temporality for histograms additionally requires the `xpack.otel_data.histogram_field_type` cluster setting to be set to `exponential_histogram`, which is the default. Refer to [Metric temporality](docs-content://manage-data/ingest/otlp-endpoint.md#metric-temporality) for details.
+#### Self-managed deployments [temporality-self-managed]
 
-#### Collector {{es}} exporter
+```{applies_to}
+deployment:
+  self: ga
+  ece: ga
+  eck: ga
+```
 
-The collector {{es}} exporter does not yet support `cumulative` temporality for histograms and counters. Ingestion of OpenTelemetry metrics with the type [`Histogram`](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#histogram) is only supported with `delta` temporality. Histograms with `cumulative` temporality are dropped before being ingested into {{es}}.
+In self-managed, {{product.cloud-enterprise}}, and {{product.cloud-kubernetes}} deployments, metrics reach {{es}} through the {{es}} OTLP endpoint or the Collector {{es}} exporter. Support depends on the {{stack}} version that stores the data:
 
-Make sure to export histogram metrics with `delta` temporality or use the [`cumulativetodelta processor`](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor) as a workaround to convert the temporality for histogram metrics when using the collector {{es}} exporter.
+* {applies_to}`stack: ga 9.4+` Histograms stored as exponential histograms
+* {applies_to}`stack: ga 9.5+` Histograms and exponential histograms with `cumulative` temporality
+* {applies_to}`stack: ga 9.5+` Counters with `delta` temporality
+
+% TODO(7963): Remove the gauge sentence from the exporter item once open-telemetry/opentelemetry-collector-contrib#53815 merges and ships in Elastic Agent.
+
+Each ingestion path adds its own conditions:
+
+* $$$es-otlp-endpoint$$$ **[{{es}} OTLP endpoint](docs-content://manage-data/ingest/otlp-endpoint.md#metric-temporality):** Histograms with `cumulative` temporality are rejected if you change the `xpack.otel_data.histogram_field_type` cluster setting from its default, `exponential_histogram`.
+* $$$collector-es-exporter$$$ **Collector {{es}} exporter:** The exporter turns on the two histogram features based on the {{es}} version that it detects at startup. Use version 0.165.0 or later of the exporter, which {{agent}} configured as an OTel Collector includes from versions 9.4.10 and 9.5.7, and leave `version_detection.enabled` at its default, `true`. With version detection turned off, the exporter stores histograms as T-Digests and drops histograms with `cumulative` temporality in all versions. Sums with `delta` temporality are stored as gauges in all versions.
 
 ### Exemplars
 
 Support for [exemplars](https://opentelemetry.io/docs/specs/otel/metrics/data-model/#exemplars) depends on the ingestion path:
 
-* {applies_to}`stack: ga 9.6+` {applies_to}`serverless: ga` **Native {{es}} OTLP endpoint and {{motlp}}:** Exemplars are stored in `exemplars-*` data streams by default. On {{ech}}, the {{motlp}} requires Elastic Stack 9.6 or later. Refer to [Metric exemplars](docs-content://manage-data/ingest/otlp-endpoint.md#metric-exemplars) for details.
+* {applies_to}`stack: ga 9.6+` {applies_to}`serverless: ga` **Native {{es}} OTLP endpoint and {{motlp}}:** Exemplars are stored in `exemplars-*` data streams by default. On {{ech}}, the {{motlp}} requires {{stack}} 9.6 or later. Refer to [Metric exemplars](docs-content://manage-data/ingest/otlp-endpoint.md#metric-exemplars) for details.
 * **Collector {{es}} exporter:** Exemplars are discarded when ingesting metrics.
 
 ## Limitations on managed Kubernetes environments
