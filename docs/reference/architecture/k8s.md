@@ -81,13 +81,13 @@ For a Kubernetes setup, the gateway Collector in your cluster sends OTLP data di
 ::::
 
 ::::{applies-item} { eck:, ece:, self: }
-With a self-managed deployment, you need an {{agent}} deployed as a gateway in your {{product.observability}} backend (not in the Kubernetes cluster). This backend gateway Collector receives OTLP data from the Kubernetes gateway Collector and ingests it into {{es}}.
+With a self-managed deployment, you need an {{agent}} deployed as a gateway in your {{product.observability}} backend (not in the Kubernetes cluster). This backend gateway receives OTLP data from the Kubernetes gateway Collector and ingests it into {{es}}.
 
 ![K8s-self-managed](../images/k8s-self-managed.png)
 
-The backend gateway Collector processes {{product.apm}} data and logs to improve latency on solution UIs before ingesting into {{es}}.
+The backend gateway processes {{product.apm}} data and logs to improve latency on solution UIs before ingesting into {{es}}.
 
-The Kubernetes cluster components (DaemonSet collectors, Cluster collectors, gateway collector, and OTel SDKs) can all use fully vendor-agnostic or upstream OpenTelemetry components. Only the backend gateway Collector needs to be either an {{agent}} or a [custom, {{edot}}-like Collector](elastic-agent://reference/edot-collector/custom-collector.md) containing the [required components and preprocessing pipelines](elastic-agent://reference/edot-collector/config/default-config-k8s.md#direct-ingestion-into-elasticsearch).
+The Kubernetes cluster components (DaemonSet collectors, Cluster collectors, gateway collector, and OTel SDKs) can all use fully vendor-agnostic or upstream OpenTelemetry components. Only the backend gateway needs to be either an {{agent}} or a [custom, {{edot}}-like Collector](elastic-agent://reference/edot-collector/custom-collector.md) containing the [required components and preprocessing pipelines](elastic-agent://reference/edot-collector/config/default-config-k8s.md#direct-ingestion-into-elasticsearch).
 
 :::{note}
 Compared to [Elastic's classic ingestion paths](docs-content://solutions/observability/apm/use-opentelemetry-with-apm.md) for OTel data, when you deploy {{agent}} as a gateway, you no longer need {{product.apm-server}}.

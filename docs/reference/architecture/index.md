@@ -50,7 +50,7 @@ The {{product.observability}} backend is the ingestion and storage layer where y
 - **{{es}}**: Stores and indexes your telemetry data.
 - **{{kib}}**: Provides visualization and analysis interfaces.
 - **Managed OTLP Endpoint** (for {{serverless-full}} and {{ech}}): A managed ingestion service that receives OTLP data.
-- **Gateway Collector** (for self-managed, ECE, and ECK): An {{agent}} deployed as a gateway that serves as the ingestion layer.
+- **Backend gateway** (for self-managed, ECE, and ECK): An {{agent}} deployed as a gateway that serves as the ingestion layer.
 
 :::{note}
 When a Collector is deployed as a gateway, it is considered part of the {{product.observability}} backend, not part of the edge deployment. The gateway sits between your edge collectors and {{es}}, acting as a centralized ingestion and preprocessing layer.
@@ -60,9 +60,9 @@ When a Collector is deployed as a gateway, it is considered part of the {{produc
 
 Whether you need an {{agent}} deployed as a gateway in your Elastic backend depends on your deployment type:
 
-**{{serverless-full}} and {{ech}}**: Edge collectors can send OTLP data directly to the [Managed OTLP Endpoint](docs-content://reference/managed-inputs/managed-otlp-endpoint.md) without requiring a self-managed Gateway Collector. The Managed OTLP Endpoint provides a fully managed ingestion layer as part of the Elastic backend. You can optionally deploy an {{agent}} as a gateway in your edge environment if you need additional processing before data reaches the Managed OTLP Endpoint.
+**{{serverless-full}} and {{ech}}**: Edge collectors can send OTLP data directly to the [Managed OTLP Endpoint](docs-content://reference/managed-inputs/managed-otlp-endpoint.md) without requiring a self-managed backend gateway. The Managed OTLP Endpoint provides a fully managed ingestion layer as part of the Elastic backend. You can optionally deploy an {{agent}} as a gateway in your edge environment if you need additional processing before data reaches the Managed OTLP Endpoint.
 
-**Self-managed, ECE, and ECK deployments**: An {{agent}} deployed as a gateway is **required as part of your {{product.observability}} backend**. This Gateway Collector exposes the OTLP endpoint that edge collectors send data to, and handles essential preprocessing, including:
+**Self-managed, ECE, and ECK deployments**: An {{agent}} deployed as a gateway is **required as part of your {{product.observability}} backend**. This backend gateway exposes the OTLP endpoint that edge collectors send data to, and handles essential preprocessing, including:
 
 - Metrics aggregation for traces and logs, which improves {{product.apm}} UI performance with lower latency.
 - Format conversion for optimal storage in {{es}}.
