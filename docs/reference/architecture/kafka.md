@@ -15,7 +15,7 @@ products:
 
 Kafka can act as a transport buffer between telemetry sources (applications and edge collectors) and your backend, decoupling production from ingestion. Use this pattern when you need buffering during outages or maintenance, independent scaling of collection and ingestion, or a shared transport layer across environments or networks.
 
-In this pipeline, the collector that receives OTLP and produces to Kafka runs at the edge (the producer side). It is not the same as the [Gateway Collector](index.md#understanding-the-elastic-observability-backend) that serves as the backend ingestion layer in direct-ingestion architectures. This page uses "edge gateway collector" for the producer-side collector and "backend collector" for the consumer-side collector that sends data to {{es}} or mOTLP.
+In this pipeline, the collector that receives OTLP and produces to Kafka runs at the edge (the producer side). It is not the same as the [backend gateway](index.md#understanding-the-elastic-observability-backend) that serves as the ingestion layer in direct-ingestion architectures. This page uses "edge gateway collector" for the producer-side collector and "backend collector" for the consumer-side collector that sends data to {{es}} or mOTLP.
 
 ## Reference architectures [reference-architectures]
 
@@ -35,7 +35,7 @@ flowchart LR
 
 In this model:
 - An edge gateway collector receives OTLP from applications (for example, EDOT SDKs or other OTLP-compatible SDKs) and exports OTLP payloads to Kafka.
-- An {{agent}} backend collector consumes OTLP payloads from Kafka and exports to {{es}}.
+- A backend collector ({{agent}} configured as an OTel Collector) consumes OTLP payloads from Kafka and exports to {{es}}.
 
 ### {{ecloud}} (Hosted/Serverless) using mOTLP [elastic-cloud-motlp]
 
@@ -184,4 +184,4 @@ service:
 
 Monitor backpressure and export failures on both the edge gateway collector and the backend collector. A Kafka buffer can mask downstream ingestion problems until retention is exhausted. To avoid it, size retention and partitions for peak ingest and expected outage windows. 
 
-For {{product.apm}} UI optimizations on self-managed backends, align the backend collector's mode and processors with the recommended {{edot}} gateway architecture for your deployment.
+For {{product.apm}} UI optimizations on self-managed backends, configure the backend collector with the processors and connectors from the recommended [gateway configuration](elastic-agent://reference/edot-collector/config/default-config-standalone.md#gateway-mode).
