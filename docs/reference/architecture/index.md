@@ -32,7 +32,7 @@ You can use any OpenTelemetry Collector distribution at the edge, including:
 
 - The contrib OpenTelemetry Collector.
 - Custom-built Collector distributions.
-- The {{agent}}.
+- {{agent}} configured as an OTel Collector.
 - Any shipper capable of sending valid OTLP data.
 
 The only requirement is that collectors deployed on edge environments send data using valid OpenTelemetry Protocol (OTLP) to {{ecloud}} (using managed OTLP endpoint) or to the OTLP receiver of a gateway {{agent}} for self-managed deployments.

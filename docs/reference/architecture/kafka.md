@@ -35,7 +35,7 @@ flowchart LR
 
 In this model:
 - An edge gateway collector receives OTLP from applications (for example, EDOT SDKs or other OTLP-compatible SDKs) and exports OTLP payloads to Kafka.
-- An {{agent}} backend collector consumes OTLP payloads from Kafka and exports to {{es}}.
+- A backend collector ({{agent}} configured as an OTel Collector) consumes OTLP payloads from Kafka and exports to {{es}}.
 
 ### {{ecloud}} (Hosted/Serverless) using mOTLP [elastic-cloud-motlp]
 
@@ -184,4 +184,4 @@ service:
 
 Monitor backpressure and export failures on both the edge gateway collector and the backend collector. A Kafka buffer can mask downstream ingestion problems until retention is exhausted. To avoid it, size retention and partitions for peak ingest and expected outage windows. 
 
-For {{product.apm}} UI optimizations on self-managed backends, align the backend collector's deployment pattern and processors with the recommended {{edot}} gateway architecture for your deployment.
+For {{product.apm}} UI optimizations on self-managed backends, configure the backend collector with the processors and connectors from the recommended [gateway configuration](elastic-agent://reference/edot-collector/config/default-config-standalone.md#gateway-mode).
