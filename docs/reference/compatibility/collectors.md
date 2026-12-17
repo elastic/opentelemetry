@@ -74,11 +74,9 @@ Where to send the data over OTLP depends on your deployment:
 
 In this setup, Elastic supports the gateway or the {{motlp}}.
 
-You can run {{agent}} configured as an OTel Collector at the edge instead if any of the following applies:
+To monitor workloads that run on OpenShift, rather than OpenShift itself, you can run {{agent}} configured as an OTel Collector at the edge instead.
 
-- You're monitoring workloads that run on OpenShift, not OpenShift itself.
-- Your observability team owns the whole telemetry pipeline, or already runs it on OpenShift.
-- You need to discover workloads dynamically, for example [from pod annotations](elastic-agent://reference/edot-collector/config/configure-logs-collection.md#collect-apache-logs-using-annotations-discovery). Dynamic discovery uses the receiver creator (`receiver_creator`), which the Red Hat build of OpenTelemetry doesn't include.
+If you need a feature that the Red Hat build of OpenTelemetry doesn't include, run {{agent}} configured as an OTel Collector at the edge alongside it. For example, the Red Hat build can't discover workloads dynamically, such as [from pod annotations](elastic-agent://reference/edot-collector/config/configure-logs-collection.md#collect-apache-logs-using-annotations-discovery), because it doesn't include the receiver creator (`receiver_creator`).
 
 {applies_to}`edot_collector: ga 9.5+` {{agent}} configured as an OTel Collector is supported on OpenShift. To deploy it, refer to [Deploy on OpenShift](docs-content://solutions/observability/get-started/opentelemetry/use-cases/kubernetes/deployment.md#k8s-edot-deployment-openshift). For the supported OpenShift versions, refer to the Kubernetes Compatible Versions table in the [Support matrix](https://www.elastic.co/support/matrix#matrix_kubernetes).
 
