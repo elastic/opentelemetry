@@ -22,6 +22,8 @@ Collectors deployed in these edge environments have several main purposes:
 3. Enriching application telemetry from OTel SDKs with corresponding host and Kubernetes resource attributes.
 4. Centralizing data through a gateway collector before sending to the Elastic backend.
 
+To choose which Collector to run at the edge on Red Hat OpenShift, refer to [Red Hat OpenShift](../compatibility/collectors.md#red-hat-openshift).
+
 ## Types of collectors
 
 The recommended OTel architecture for Kubernetes clusters includes a set of OpenTelemetry collectors in different forms.
